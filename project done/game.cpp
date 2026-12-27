@@ -30,7 +30,7 @@
 #include <string>    // for string
 #include <cmath>     // for cos, sin, sqrt, etc.
 #include <fstream>   // for reading and writing highscores.txt
-
+#include <cstdlib>   /// showing file txt
 using namespace std;
 string name;
 bool namedone=false;
@@ -83,15 +83,15 @@ int dropx,dropy;               ////    drop position
 
 int colY=19 , rowX=0;          ///     for main car location
 
- int col2y=14,row2x=13;        ///     demo car four location
- int col3y=14,row3x=13;
- int col4y=14,row4x=13;
- int col5y=14,row5x=13;
+//  int col2y=14,row2x=13;        ///     demo car four location
+//  int col3y=14,row3x=13;
+//  int col4y=14,row4x=13;
+//  int col5y=14,row5x=13;
 
-//  int col2y,row2x;        ///     demo car four location random
-//  int col3y,row3x;
-//  int col4y,row4x;
-//  int col5y,row5x;
+ int col2y=19,row2x=19;        ///     demo car four location random
+ int col3y=19,row3x=19;
+ int col4y=19,row4x=19;
+ int col5y=19,row5x=19;
  
  
 int movecount=0;               //for changing movement of car
@@ -188,11 +188,7 @@ inline void DrawBigString(float x, float y, string str, float* color, float size
     glPopMatrix();
 }
 
-// inline void DrawCenteredBigString(float y, string str, float* color, float size, float set) {
-//     float textWidth = str.length() * 119.0 * size;
-//     float x = (1050.0 - textWidth) / 2.0;
-//     DrawBigString(x, y, str, color, size, set);
-// }
+
 
 void SetCanvasSize(int width, int height) {
     glMatrixMode(GL_PROJECTION);
@@ -1204,8 +1200,8 @@ if(key==13 ){namedone=true;}
    
 
 if(namedone){
-    // if(key=='L'|| key=='L'  ){leaderboard=true;}
-//  if(key=='b'|| key=='B'){leaderboard=false;}
+   if (key == 'h' || key == 'H' && key!='b')     /// this open the text file
+        system("xdg-open  'HIGH SCORER' &");
 
      if(game && gameend==false){
     if(key=='q'|| key=='Q'  ){gameend=true;}}
@@ -1500,11 +1496,15 @@ arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
 // game is completed now
 //##################################################################################
 // #################################################################################
+
 // NAME : MUHAMMAD TOQEER AKBAR
 // REG NO: 260201031
 // CLASS: CS-07-B
 
 // SMESTER PROJECT 2026 OF PF SUBMMITED TO "SIR MUHAMMAD USMAN KHAN"
+
 //###################################################################################
 //###################################################################################
 // ============================================================
+
+// finish 2026/27 /dec
