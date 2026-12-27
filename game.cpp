@@ -30,10 +30,12 @@
 #include <string>    // for string
 #include <cmath>     // for cos, sin, sqrt, etc.
 #include <fstream>   // for reading and writing highscores.txt
-
+#include <cstdlib>   /// showing file txt
 using namespace std;
-  // I HAVE MENTION IN CODE WHERE I TAKE HELP FROM THE CLAUD FOR UNDERSTANDINHG OR
-//  CREATING ADDITIONAL FUNCTION
+string name;
+bool namedone=false;
+bool leaderboard=false;
+
 
  int demospeed=0;                     // controlling speed in the time function for demo car
  int dropcount = 1;               ///  counting drop of passenger
@@ -81,15 +83,15 @@ int dropx,dropy;               ////    drop position
 
 int colY=19 , rowX=0;          ///     for main car location
 
- int col2y=14,row2x=13;        ///     demo car four location
- int col3y=14,row3x=13;
- int col4y=14,row4x=13;
- int col5y=14,row5x=13;
+//  int col2y=14,row2x=13;        ///     demo car four location
+//  int col3y=14,row3x=13;
+//  int col4y=14,row4x=13;
+//  int col5y=14,row5x=13;
 
-//  int col2y,row2x;        ///     demo car four location random
-//  int col3y,row3x;
-//  int col4y,row4x;
-//  int col5y,row5x;
+ int col2y=19,row2x=19;        ///     demo car four location random
+ int col3y=19,row3x=19;
+ int col4y=19,row4x=19;
+ int col5y=19,row5x=19;
  
  
 int movecount=0;               //for changing movement of car
@@ -97,88 +99,9 @@ int movecount1=0;              //for changing movement of car
 int movecount2=0;              //for changing movement of car
 int movecount3=0;              //for changing movement of car
 
-//============================================ player name and leaderboard  and i take help from the claud
-// FOR MAKING LEADER BOARD ONLY
-string playerName = "";
-bool nameEntered = false;
-bool showLeaderboard = false;
-bool scoreSaved = false;
-
-string highScoreNames[5] = {"", "", "", "", ""};
-int highScores[5] = {0, 0, 0, 0, 0};
-int highScoreTimes[5] = {0, 0, 0, 0, 0};
 
 
-void LoadHighScores() {
-    ifstream file("highscores.txt");
-    if(!file) {
-        return;
-    }
 
-    for(int i = 0; i < 5; i++) {
-        highScoreNames[i] = "";
-        highScores[i] = 0;
-        highScoreTimes[i] = 0;
-    }
-
-    for(int i = 0; i < 5 && file >> highScoreNames[i] >> highScores[i] >> highScoreTimes[i]; i++) {
-    }
-    file.close();
-}
-string TimeText(int seconds) {
-    int minutes = seconds / 60;
-    int remainingSeconds = seconds % 60;
-    string result = Num2Str(minutes);
-    if(minutes < 10) {
-        result = "0" + result;
-    }
-    result += ":";
-    if(remainingSeconds < 10) {
-        result += "0";
-    }
-    result += Num2Str(remainingSeconds);
-    return result;
-}
-void SaveHighScore() {
-    if(scoreSaved) {
-        return;
-    }
-    scoreSaved = true;
-
-    if(playerName == "") {
-        playerName = "Player";
-    }
-
-    int completionTime = 180 - timeleft;
-
-    int position = 5;
-    for(int i = 0; i < 5; i++) {
-        if(highScoreNames[i] == "" || score > highScores[i] ||
-           (score == highScores[i] && completionTime < highScoreTimes[i])) {
-            position = i;
-            break;
-        }
-    }
-
-    if(position < 5) {
-        for(int i = 4; i > position; i--) {
-            highScoreNames[i] = highScoreNames[i - 1];
-            highScores[i] = highScores[i - 1];
-            highScoreTimes[i] = highScoreTimes[i - 1];
-        }
-        highScoreNames[position] = playerName;
-        highScores[position] = score;
-        highScoreTimes[position] = completionTime;
-
-        ofstream file("highscores.txt");
-        for(int i = 0; i < 5; i++) {
-            if(highScoreNames[i] != "") {
-                file << highScoreNames[i] << " " << highScores[i] << " " << highScoreTimes[i] << endl;
-            }
-        }
-        file.close();
-    }
-}
 
 ///==================for sting size and image rendering this function is made by claud
 
@@ -265,11 +188,7 @@ inline void DrawBigString(float x, float y, string str, float* color, float size
     glPopMatrix();
 }
 
-inline void DrawCenteredBigString(float y, string str, float* color, float size, float set) {
-    float textWidth = str.length() * 119.0 * size;
-    float x = (1050.0 - textWidth) / 2.0;
-    DrawBigString(x, y, str, color, size, set);
-}
+
 
 void SetCanvasSize(int width, int height) {
     glMatrixMode(GL_PROJECTION);
@@ -284,6 +203,7 @@ void SetCanvasSize(int width, int height) {
   
   
 void randomno(int &x ,int &y);   // declaration only 
+
 
 void arryclear(){
     // when code run again it will vanish privious old values
@@ -801,43 +721,22 @@ glClearColor(0.7, 0.7,0.7, 1.0);
 
      DrawImageFile("start.jpeg",0,0,1050,850);
 
-    if(showLeaderboard) {
-        // Dark centered panel makes the leaderboard visible on every background.
-        float leaderboardPanel[] = {0.12f, 0.12f, 0.18f};
-        DrawRectangle(180, 110, 690, 610, leaderboardPanel);
-
-        DrawCenteredBigString(700, "TOP 5 HIGH SCORES", colors[GOLD], 0.18, 7);
-
-        for(int i = 0; i < 5; i++) {
-            if(highScoreNames[i] != "") {
-                string line = Num2Str(i + 1) + ". " + highScoreNames[i] +
-                              "  Score:" + Num2Str(highScores[i]) +
-                              "  Time:" + TimeText(highScoreTimes[i]);
-                DrawCenteredBigString(610 - i * 70, line, colors[WHITE], 0.10, 5);
-            }
-            else {
-                DrawCenteredBigString(610 - i * 70,
-                                      Num2Str(i + 1) + ". No player yet",
-                                      colors[LIGHT_STEEL_BLUE], 0.10, 5);
-            }
-        }
-        DrawCenteredBigString(150, "PRESS 'B' TO GO BACK", colors[WHITE], 0.12, 5);
-    }
-    else {
+    
+  
         DrawBigString(240, 500,"WELCOME  TO   -RUSH HOURS",colors[WHITE],0.2,6);
 
-        if(!nameEntered) {
-            DrawBigString(240,450,"TYPE YOUR NAME:",colors[WHITE],0.15,6);
-            DrawBigString(240,400,playerName + "_",colors[GOLD],0.16,6);
-            DrawBigString(240,350,"PRESS ENTER WHEN NAME IS READY",colors[LIGHT_STEEL_BLUE],0.10,5);
-        }
-        else {
-            DrawBigString(240,450,"PLAYER: " + playerName,colors[WHITE],0.15,6);
-            DrawBigString(240,300,"ENTER CAR COLOUR 'R','Y','T'(red,yellow,random)",colors[WHITE],0.16,6);
-           }
+        
+            DrawBigString(240,450,"TYPE YOUR NAME:  enter to continue",colors[WHITE],0.15,6);
 
-        DrawBigString(240,200,"PRESS 'L' TO VIEW LEADERBOARD",colors[LIGHT_STEEL_BLUE],0.11,5);
-    }
+              DrawBigString(240,400,name,colors[WHITE],0.15,6);
+
+            
+      
+                      DrawBigString(240,300,"ENTER CAR COLOUR 'R','Y','T'(red,yellow,random)",colors[WHITE],0.16,6);
+           
+    
+
+      
    
      glutSwapBuffers();
      
@@ -1192,9 +1091,6 @@ randomno(rx1,ry1);
 glClearColor(0.2, 0.2,0.2, 1.0);
     glClear(GL_COLOR_BUFFER_BIT);
 
-    LoadHighScores();
-    SaveHighScore();
-
      DrawImageFile("end.jpeg",0,0,1050,850);
 
 
@@ -1209,6 +1105,17 @@ glClearColor(0.2, 0.2,0.2, 1.0);
 
 
     DrawBigString(260, 250, " thanx for playing the game", colors[WHITE],0.15,4);
+     
+    static int filecount=0;
+    filecount++;
+if(filecount==1){
+   
+    ofstream file("HIGH SCORER",ios::app);
+    file<<name<<" "<<score<<endl;
+    file.close();}
+ 
+ 
+
 
          glutSwapBuffers();
 
@@ -1282,39 +1189,20 @@ void NonPrintableKeys(int key, int x, int y) {
 }
 
 void PrintableKeys(unsigned char key, int x, int y) {
-    // The player types a name before choosing a taxi colour.
-    if(game==false && intro==false) {
-       if((key=='l' || key=='L') && nameEntered) {
-           showLeaderboard = true;
-       }
-       if(key=='b' || key=='B') {
-           showLeaderboard = false;
-       }
-
-       if(!showLeaderboard && !nameEntered) {
-           if(key == 13) {
-               if(playerName != "") {
-                   nameEntered = true;
-               }
-           }
-           else if(key == 8) {
-               if(playerName.length() > 0) {
-                   playerName.erase(playerName.length() - 1);
-               }
-           }
-           else if(playerName.length() < 12 &&
-                   ((key >= 'a' && key <= 'z') ||
-                    (key >= 'A' && key <= 'Z') ||
-                    (key >= '0' && key <= '9'))) {
-               playerName += key;
-           }
-       }
-    }
+    if(!namedone){
+                if(key>=32 && key<=126)
+                name=name+char(key);
+            }
+           
+   
+if(key==13 ){namedone=true;}
 
    
 
+if(namedone){
+   if (key == 'h' || key == 'H' && key!='b')     /// this open the text file
+        system("xdg-open  'HIGH SCORER' &");
 
-    
      if(game && gameend==false){
     if(key=='q'|| key=='Q'  ){gameend=true;}}
     if (key == 27) {
@@ -1322,7 +1210,7 @@ void PrintableKeys(unsigned char key, int x, int y) {
     }
 // the game will start for slecting colour after entring name
 
-  if(game==false && intro==false && nameEntered && !showLeaderboard){
+  if(game==false ){
     
   if(key=='r' || key =='R'){color="red"; game=true;}
   if(key=='y'|| key=='Y'){color="yellow"; game=true;}
@@ -1340,6 +1228,7 @@ void PrintableKeys(unsigned char key, int x, int y) {
   
   }
 
+}
 //=========================================================================== pick and drop
 if(gameend==false){
   if ( key==' ' ){
@@ -1488,7 +1377,7 @@ int main(int argc, char* argv[]) {
     int windowHeight = 840;
 
     InitRandomizer();                              // seed the random number generator
-    LoadHighScores();                              // load the saved top five players
+    
     FreeImage_Initialise();
     
 
@@ -1607,11 +1496,14 @@ arr[x][y]==6||arr[x][y]==7 ||arr[x][y]==8 ||arr[x][y]==9  );
 // game is completed now
 //##################################################################################
 // #################################################################################
+
 // NAME : MUHAMMAD TOQEER AKBAR
 // REG NO: 260201031
 // CLASS: CS-07-B
 
 // SMESTER PROJECT 2026 OF PF SUBMMITED TO "SIR MUHAMMAD USMAN KHAN"
+
 //###################################################################################
 //###################################################################################
 // ============================================================
+
